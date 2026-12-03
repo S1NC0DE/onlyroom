@@ -1,0 +1,124 @@
+/* Colours taken from the Yugo Navale website (approved by Yugo management) */
+:root {
+  --ink: #3F2D51;      /* Yugo purple: text, taken times, active tab */
+  --cta: #FE544A;      /* Yugo coral: main buttons, your pick */
+  --bg: #F5F4F6;
+  --card: #FFFFFF;
+  --line: #E2E0E5;
+  --muted: #6E6578;
+  --mine: #8C7AA3;     /* your own bookings on the dial */
+  --event: #F0BF4C;    /* residence events (Yugo yellow) */
+  --now: #F0BF4C;
+  --clash: #9E1B12;
+  --ok: #157A4C;
+  --radius: 16px;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--ink); font-family: Figtree, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+button:disabled { cursor: not-allowed; }
+:focus-visible { outline: 3px solid #B7A6CC; outline-offset: 2px; }
+
+.app { max-width: 520px; margin: 0 auto; min-height: 100vh; }
+.boot { padding: 40px; text-align: center; color: var(--muted); }
+main { padding: 16px 16px 40px; display: flex; flex-direction: column; gap: 14px; }
+
+.top { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 16px; background: rgba(255,255,255,.95); border-bottom: 1px solid var(--line); }
+.brand { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.logo { height: 30px; width: auto; }
+.logo-slot { width: 48px; height: 26px; border: 1.5px dashed #B9B0C4; border-radius: 6px; font-size: 9px; color: var(--muted); display: inline-flex; align-items: center; justify-content: center; }
+.name { font-size: 17px; font-weight: 700; color: var(--ink); }
+.login-btn { height: 38px; padding: 0 16px; border-radius: 10px; border: none; background: var(--ink); color: #fff; font-size: 14px; font-weight: 700; }
+.tabs { position: sticky; top: 55px; z-index: 4; display: flex; gap: 4px; padding: 8px 16px; background: var(--bg); border-bottom: 1px solid var(--line); }
+.tabs button { flex: 1; height: 40px; border: none; border-radius: 10px; background: transparent; color: var(--muted); font-size: 14px; font-weight: 700; }
+.tabs button.on { background: var(--ink); color: #fff; }
+
+.demo { background: #FFF6DE; color: #6B4E00; font-size: 13px; padding: 8px 16px; text-align: center; }
+.toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 20; max-width: 480px; width: calc(100% - 32px); background: var(--ink); color: #fff; padding: 12px 16px; border-radius: 12px; font-size: 14px; box-shadow: 0 8px 24px rgba(63,45,81,.3); }
+
+.card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+h1 { margin: 0; font-size: 24px; font-weight: 700; letter-spacing: -.3px; }
+h1.page { font-size: 26px; }
+h2 { margin: 0; font-size: 16px; font-weight: 700; }
+p { margin: 0; }
+.muted { color: var(--muted); }
+.small { font-size: 13px; }
+.ok { color: var(--ok); }
+.bad { color: var(--clash); }
+.empty { color: var(--muted); font-size: 14px; }
+
+.pill { align-self: flex-start; font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px; }
+.pill.free { background: #E4F5EC; color: var(--ok); }
+.pill.busy { background: #FFE9E7; color: var(--clash); }
+
+.days { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
+.days button { flex-shrink: 0; width: 52px; height: 62px; border-radius: 13px; border: 1px solid var(--line); background: var(--card); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; padding: 0; }
+.days button.on { background: var(--ink); border-color: var(--ink); color: #fff; }
+.days .wd { font-size: 11px; }
+.days .dn { font-size: 16px; font-weight: 700; }
+.days .dot { width: 5px; height: 5px; border-radius: 3px; }
+.days .dot.has { background: var(--cta); }
+
+.book { align-items: stretch; }
+.dial { position: relative; width: 280px; height: 280px; align-self: center; }
+.dial svg { display: block; }
+.dial-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; pointer-events: none; gap: 2px; }
+.pick { font-size: 28px; line-height: 1.1; color: var(--cta); }
+.pick.bad { color: var(--clash); }
+.legend { display: flex; justify-content: center; gap: 14px; font-size: 12px; color: var(--muted); }
+.legend span { display: flex; align-items: center; gap: 5px; }
+.legend i { width: 10px; height: 10px; border-radius: 5px; display: inline-block; }
+.k-taken { background: var(--ink); } .k-pick { background: var(--cta); } .k-free { background: var(--line); }
+
+.steppers, .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.stepper .lab { font-size: 12px; color: var(--muted); display: block; margin-bottom: 4px; }
+.stepper .box { display: flex; align-items: center; justify-content: space-between; height: 56px; border: 1px solid var(--line); border-radius: 14px; padding: 0 6px; background: #fff; }
+.stepper button { width: 44px; height: 44px; border: none; border-radius: 11px; background: #F0EEF2; font-size: 22px; }
+.stepper .val { font-size: 19px; font-weight: 700; }
+
+label { display: flex; flex-direction: column; gap: 5px; font-size: 13px; font-weight: 600; color: var(--ink); }
+input, select { height: 46px; border: 1px solid #D3CEDA; border-radius: 11px; padding: 0 12px; background: #fff; font-size: 16px; font-weight: 500; }
+
+.check { border-radius: 11px; padding: 10px 12px; font-size: 14px; font-weight: 500; }
+.check.bad { background: #FFE9E7; }
+.check.ok { background: #E4F5EC; }
+
+.cta { height: 54px; border: none; border-radius: 14px; background: var(--cta); color: #fff; font-size: 17px; font-weight: 700; }
+.cta:disabled { background: #D8D3DE; color: #857C90; }
+.ghost { height: 38px; padding: 0 14px; border-radius: 10px; border: 1px solid #D3CEDA; background: #fff; font-size: 13px; font-weight: 600; }
+.ghost.danger { border-color: #F4C2BC; color: var(--clash); }
+.ok-btn { height: 38px; padding: 0 14px; border-radius: 10px; border: none; background: var(--ok); color: #fff; font-size: 13px; font-weight: 700; }
+.link { border: none; background: none; padding: 0; color: var(--ink); text-decoration: underline; font-size: inherit; }
+
+.slot { display: flex; gap: 12px; align-items: center; padding: 11px 12px; border-radius: 12px; background: #F7F6F9; border: 1px solid var(--line); }
+.slot.mine { background: #F1ECF7; border-color: #D9CCE8; }
+.slot.event { background: #FFF6DE; border-color: #F3DFA6; }
+.slot .t { font-weight: 700; font-variant-numeric: tabular-nums; min-width: 118px; font-size: 14px; }
+.slot .w { display: flex; flex-direction: column; font-size: 14px; }
+.slot small { color: var(--muted); font-size: 12px; }
+
+.rules summary { font-weight: 700; cursor: pointer; }
+.rules ul { margin: 6px 0 0; padding-left: 18px; color: var(--muted); font-size: 14px; line-height: 1.6; }
+
+.mybook { flex-direction: row; justify-content: space-between; align-items: center; }
+.mybook > div { display: flex; flex-direction: column; gap: 3px; }
+.mybook .day { font-size: 12px; font-weight: 700; color: var(--cta); }
+.mybook strong { font-size: 18px; }
+.mybook.gone { opacity: .75; }
+.mybook.gone .day { color: var(--muted); }
+
+.person { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 8px 0; border-top: 1px solid var(--line); }
+.person > div:first-child { display: flex; flex-direction: column; }
+.person small { color: var(--muted); font-size: 12px; }
+.person .acts { display: flex; gap: 6px; }
+.notice { background: #FFF6DE; border-color: #F3DFA6; }
+.signed { text-align: center; font-size: 12px; color: var(--muted); }
+
+.sheet-wrap { position: fixed; inset: 0; z-index: 30; background: rgba(63,45,81,.45); display: flex; align-items: flex-end; justify-content: center; }
+.sheet { width: 100%; max-width: 520px; background: #fff; border-radius: 20px 20px 0 0; padding: 20px 16px 28px; display: flex; flex-direction: column; gap: 12px; }
+.sheet-head { display: flex; justify-content: space-between; align-items: center; }
+.x { width: 34px; height: 34px; border-radius: 17px; border: none; background: #F0EEF2; font-size: 18px; }
+
+.armed { outline: 3px solid var(--clash); outline-offset: 2px; }
