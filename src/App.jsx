@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { api, isDemo } from './api.js'
 import Dial from './Dial.jsx'
 import { upcomingDays, fmtRange, fmtDay, fmtTime, hoursLabel, clockLabel, berlinDate, berlinParts } from './time.js'
@@ -117,22 +117,27 @@ function Room({ settings, canBook, loggedIn, askLogin, toast }) {
   const clash = items.find((it) => it.starts_at < end && it.ends_at > start)
   const myActive = items.filter((it) => it.mine && it.ends_at > now).length
   let problem = ''
+  const dayFull = firstFree(items) === firstStart() && items.some((it) => it.starts_at < new Date(berlinDate(day.y, day.m, day.d, firstStart()).getTime() + len * H) && it.ends_at > berlinDate(day.y, day.m, day.d, firstStart()))
   if (start < new Date(now.getTime() - 15 * 60000)) problem = 'That time has already passed.'
+  else if (clash && dayFull) problem = `No free ${hoursLabel(len)} left on this day. Try a shorter time or another day.`
   else if (clash) problem = `Taken: ${clash.label} has it ${fmtRange(clash.starts_at, clash.ends_at)}.`
   else if (canBook && myActive >= settings.max_active) problem = `You already have ${settings.max_active} upcoming bookings. Cancel one first.`
 
   const stepStart = (dir) => { setTouched(true); setStartH((h) => Math.max(0, Math.min(23.5, h + dir * 0.5))) }
   const stepLen = (dir) => { setTouched(true); setLen((l) => Math.max(0.5, Math.min(settings.max_hours, l + dir * 0.5))) }
 
+  const inFlight = useRef(false)
   async function reserve() {
     if (!loggedIn) return askLogin()
+    if (inFlight.current) return
+    inFlight.current = true
     setBusy(true)
     try {
       await api.book(start, end, purpose, people)
       toast(`Booked: ${day.plain}, ${fmtRange(start, end)}.`)
       setTouched(false)
       await load()
-    } catch (e) { toast(e.message) } finally { setBusy(false) }
+    } catch (e) { toast(e.message) } finally { setBusy(false); inFlight.current = false }
   }
 
   return (
@@ -140,7 +145,7 @@ function Room({ settings, canBook, loggedIn, askLogin, toast }) {
       <section className="card status">
         <span className={'pill ' + (current ? 'busy' : 'free')}>{current ? 'In use' : 'Available'}</span>
         <h1>{current ? `In use until ${fmtTime(current.ends_at)}` : next ? `Free until ${fmtDay(next.starts_at) === fmtDay(now) ? fmtTime(next.starts_at) : fmtDay(next.starts_at) + ' ' + fmtTime(next.starts_at)}` : 'Free'}</h1>
-        <p className="muted">{current ? `${current.label}${current.purpose ? ' · ' + current.purpose : ''}` : next ? `Next: ${next.label}${next.purpose ? ', ' + next.purpose : ''}` : 'Nothing booked in the next two weeks.'}</p>
+        <p className="muted">{current ? `${current.label}${current.purpose ? ' · ' + current.purpose : ''}` : next ? (next.label === 'Booked' ? 'Someone has booked it from then. Log in to see more.' : `Next: ${next.label}${next.purpose ? ', ' + next.purpose : ''}`) : 'Nothing booked in the next two weeks.'}</p>
       </section>
 
       <div className="days" role="tablist" aria-label="Day">
@@ -169,7 +174,7 @@ function Room({ settings, canBook, loggedIn, askLogin, toast }) {
           <label>People<select value={people} onChange={(e) => setPeople(e.target.value)}>{PEOPLE.map((p) => <option key={p} value={p}>{p.replace('-', '–')}</option>)}</select></label>
         </div>
         {problem && <div className="check bad">{problem}</div>}
-        <button className="cta" disabled={busy || (!!problem && loggedIn)} onClick={reserve}>
+        <button className="cta" disabled={busy || (loggedIn && (!canBook || !!problem))} onClick={reserve}>
           {!loggedIn ? 'Log in to reserve' : !canBook ? 'Waiting for approval' : busy ? 'Reserving…' : `Reserve ${day.short === 'Today' ? 'today' : day.wd} ${clockLabel(startH)}–${fmtTime(end)}`}
         </button>
       </section>

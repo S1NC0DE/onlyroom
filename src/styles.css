@@ -85,7 +85,8 @@ input, select { height: 46px; border: 1px solid #D3CEDA; border-radius: 11px; pa
 .check.bad { background: #FFE9E7; }
 .check.ok { background: #E4F5EC; }
 
-.cta { height: 54px; border: none; border-radius: 14px; background: var(--cta); color: #fff; font-size: 17px; font-weight: 700; }
+/* 19px bold counts as large text, so white on Yugo coral meets the WCAG AA contrast rule (3:1) */
+.cta { min-height: 56px; border: none; border-radius: 14px; background: var(--cta); color: #fff; font-size: 19px; font-weight: 700; padding: 8px 12px; line-height: 1.2; }
 .cta:disabled { background: #D8D3DE; color: #857C90; }
 .ghost { height: 38px; padding: 0 14px; border-radius: 10px; border: 1px solid #D3CEDA; background: #fff; font-size: 13px; font-weight: 600; }
 .ghost.danger { border-color: #F4C2BC; color: var(--clash); }

@@ -120,11 +120,14 @@ begin
     insert into profiles (id, email, first_name, apartment, status)
     values (auth.uid(), v_email, btrim(p_first_name), upper(btrim(p_apartment)), v_status)
     on conflict (id) do update
-      set first_name = excluded.first_name, apartment = excluded.apartment, status = excluded.status
+      set first_name = excluded.first_name, apartment = excluded.apartment,
+          -- someone management removed always needs a manager to let them back in
+          status = case when profiles.status = 'rejected' then 'pending' else excluded.status end
       where profiles.status <> 'approved';
   exception when unique_violation then
     raise exception 'Apartment % already has an account. Ask reception if this is wrong.', upper(btrim(p_apartment));
   end;
+  select status into v_status from profiles where id = auth.uid();
   return v_status;
 end $$;
 
@@ -144,7 +147,7 @@ language sql stable security definer set search_path = public as $$
          coalesce(b.user_id = auth.uid(), false),
          b.is_event
   from bookings b left join profiles p on p.id = b.user_id
-  where b.cancelled_at is null and b.starts_at < p_to and b.ends_at > p_from
+  where b.cancelled_at is null and tstzrange(b.starts_at, b.ends_at) && tstzrange(p_from, p_to)  -- uses the no-overlap index
   order by b.starts_at;
 $$;
 

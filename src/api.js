@@ -53,12 +53,17 @@ function supabaseApi() {
   }
 }
 
+// Demo variants for testing, chosen with the address ending:
+// #guest (not logged in), #new (signing up), #new-offsite (signing up off the Wi-Fi),
+// #pending, #resident (no Manage tab), #busy (300 bookings). No ending = manager.
 function demoApi() {
+  const mode = (typeof location !== 'undefined' ? location.hash.slice(1) : '') || 'manager'
   const H = 3600000
   const base = new Date(); base.setMinutes(0, 0, 0)
   const at = (h) => new Date(base.getTime() + h * H)
   let nextId = 10
-  const me = { id: 'me', email: 'you@example.com', first_name: 'You', apartment: '4.12', status: 'approved', is_admin: true }
+  const me = { id: 'me', email: 'you@example.com', first_name: 'You', apartment: '4.12', status: mode === 'pending' ? 'pending' : 'approved', is_admin: !['resident', 'pending', 'busy'].includes(mode) }
+  let registered = !mode.startsWith('new')
   const residents = [me,
     { id: 'p1', email: 'lena@example.com', first_name: 'Lena', apartment: '2.07', status: 'approved', is_admin: false },
     { id: 'p2', email: 'arjun@example.com', first_name: 'Arjun', apartment: '5.21', status: 'approved', is_admin: false },
@@ -70,19 +75,30 @@ function demoApi() {
     { id: 4, user: 'me', starts_at: at(73), ends_at: at(76), purpose: 'Event', is_event: true, event_title: 'Pizza social' },
     { id: 5, user: 'p2', starts_at: at(98), ends_at: at(103), purpose: 'Party', is_event: false },
   ]
+  if (mode === 'busy') {
+    // a very busy fortnight: back-to-back bookings all day, every day
+    rows = rows.filter((r) => r.user !== 'p2')
+    let t = 6
+    for (let i = 0; i < 300; i++) { const len = 1 + (i % 3); rows.push({ id: 100 + i, user: i % 2 ? 'p1' : 'p2', starts_at: at(t), ends_at: at(t + len), purpose: ['Study', 'Games', 'Movie night'][i % 3], is_event: false }); t += len + (i % 4 === 0 ? 1 : 0) }
+  }
   const settings = { room_name: 'Common Room', max_hours: 6, max_active: 2, days_ahead: 14 }
   const name = (u) => residents.find((r) => r.id === u)?.first_name || 'Booked'
   const live = () => rows.filter((r) => !r.cancelled_at)
   const delay = (v) => new Promise((res) => setTimeout(() => res(v), 120))
   return {
-    async session() { return { user: { id: 'me', email: me.email } } },
+    async session() { return mode === 'guest' ? null : { user: { id: 'me', email: me.email } } },
     onAuthChange() { return () => {} },
     async sendLoginLink() {},
     async signOut() {},
     settings: async () => settings,
-    profile: async () => me,
-    register: async () => 'approved',
-    onBuildingWifi: async () => true,
+    profile: async () => (registered ? me : null),
+    async register(first, apt) {
+      if (mode === 'new-offsite') throw new Error('To create your account, connect to the Navale Wi-Fi and try again.')
+      if (!first.trim() || !apt.trim()) throw new Error('Please fill in both fields.')
+      if (apt.trim().toUpperCase() === '2.07') throw new Error('Apartment 2.07 already has an account. Ask reception if this is wrong.')
+      registered = true; me.first_name = first.trim(); me.apartment = apt.trim().toUpperCase(); return 'approved'
+    },
+    onBuildingWifi: async () => mode !== 'new-offsite',
     async schedule(from, to) {
       return delay(live().filter((r) => r.starts_at < to && r.ends_at > from).sort((a, b) => a.starts_at - b.starts_at)
         .map((r) => ({ id: r.id, starts_at: r.starts_at, ends_at: r.ends_at, purpose: r.purpose, is_event: r.is_event,
