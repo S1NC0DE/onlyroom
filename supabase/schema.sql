@@ -1,4 +1,4 @@
--- Onlyrooms: common room booking
+-- OnlyRoom: common room booking
 -- Run this once in Supabase: Dashboard -> SQL Editor -> New query -> paste -> Run.
 -- All booking rules are enforced here, in the database, so they cannot be skipped from the browser.
 

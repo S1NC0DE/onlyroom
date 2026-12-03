@@ -1,8 +1,8 @@
-# Onlyrooms: Common Room booking for Yugo Navale
+# OnlyRoom: Common Room booking for Yugo Navale
 
 Residents see when the common room is taken, pick a time on the 24-hour dial and book it. Management blocks dates for residence events and manages residents.
 
-- **Website:** React (Vite). Hosted free on GitHub Pages: https://s1nc0de.github.io/onlyrooms/
+- **Website:** React (Vite). Hosted free on GitHub Pages: https://s1nc0de.github.io/onlyroom/
 - **Database and logins:** Supabase (free plan, EU region). All booking rules are checked in the database, so they can't be bypassed from the browser.
 - **Login:** an emailed link, no passwords. You sign up once while on the **Navale Wi-Fi**; that's how the app knows you live in the building.
 
@@ -16,21 +16,21 @@ You need two free accounts: **GitHub** (you have one) and **Supabase** (sign in 
 
 ### 1. Database (Supabase)
 1. Go to supabase.com → **Start your project** → sign in with GitHub.
-2. **New project**: name `onlyrooms`, pick a strong database password (save it in your password manager), region **Central EU (Frankfurt)**. Wait about 2 minutes.
+2. **New project**: name `onlyroom`, pick a strong database password (save it in your password manager), region **Central EU (Frankfurt)**. Wait about 2 minutes.
 3. Left menu → **SQL Editor** → **New query** → paste the whole of `supabase/schema.sql` → **Run**. It should say *Success. No rows returned*.
 4. Left menu → **Project Settings → API**. Keep this tab open: you need the **Project URL** and the **anon public** key in step 3.
 
 ### 2. Website (GitHub Pages)
-The code lives in the GitHub repo `onlyrooms`. Every change to `main` is built and published automatically by `.github/workflows/pages.yml`.
+The code lives in the GitHub repo `onlyroom`. Every change to `main` is built and published automatically by `.github/workflows/pages.yml`.
 1. Repo → **Settings → Pages** → under *Build and deployment*, set **Source** to **GitHub Actions** (one time).
 2. Repo → **Settings → Secrets and variables → Actions → New repository secret**, add:
    - `VITE_SUPABASE_URL` = the Project URL from step 1.4
    - `VITE_SUPABASE_ANON_KEY` = the anon public key from step 1.4
-3. Repo → **Actions → Deploy to GitHub Pages → Run workflow**. After about a minute the site is live at **https://s1nc0de.github.io/onlyrooms/**. Without the secrets it runs in demo mode.
+3. Repo → **Actions → Deploy to GitHub Pages → Run workflow**. After about a minute the site is live at **https://s1nc0de.github.io/onlyroom/**. Without the secrets it runs in demo mode.
 
 ### 3. Connect logins to the website
 In Supabase → **Authentication → URL Configuration**:
-- **Site URL**: `https://s1nc0de.github.io/onlyrooms/`
+- **Site URL**: `https://s1nc0de.github.io/onlyroom/`
 - **Redirect URLs**: add the same address.
 
 ### 4. (Skipped: no separate hosting account needed)

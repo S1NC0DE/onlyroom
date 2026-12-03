@@ -38,7 +38,7 @@ export default function App() {
       <header className="top">
         <div className="brand">
           {LOGO ? <img src={LOGO} alt="Residence logo" className="logo" /> : <span className="logo-slot" aria-hidden="true">Logo</span>}
-          <span className="name">Onlyrooms</span>
+          <span className="name">OnlyRoom</span>
         </div>
         {!session && <button className="login-btn" onClick={() => setShowLogin(true)}>Log in</button>}
       </header>
